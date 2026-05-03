@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="theme-color" content="#0f0f0f"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>كوبي رايتنج AI</title>
+<link rel="manifest" href="manifest.json"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap');
+:root{
+  --bg:#0f0f0f;--surface:#1a1a1a;--surface2:#232323;--border:#2a2a2a;
+  --accent:#d4a853;--accent-dim:rgba(212,168,83,0.13);
+  --text:#f0ece4;--muted:#777;--dim:#444;--r:14px;--rs:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;padding-bottom:60px}
+.hdr{position:sticky;top:0;z-index:10;background:rgba(15,15,15,.93);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:.5px solid var(--border);padding:14px 18px;display:flex;align-items:center;gap:12px}
+.hdr-icon{width:38px;height:38px;border-radius:10px;background:var(--accent-dim);border:.5px solid rgba(212,168,83,.3);display:flex;align-items:center;justify-content:center;font-size:20px}
+.hdr h1{font-size:16px;font-weight:700}
+.hdr p{font-size:11px;color:var(--muted);margin-top:1px}
+.api-bar{padding:12px 18px;background:var(--surface);border-bottom:.5px solid var(--border);display:flex;align-items:flex-end;gap:10px}
+.api-bar .f{flex:1}
+.api-bar label{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.06em;display:block;margin-bottom:4px;text-transform:uppercase}
+.api-bar input{width:100%;background:var(--surface2);border:.5px solid var(--border);border-radius:var(--rs);padding:9px 12px;font-size:13px;color:var(--text);font-family:monospace;direction:ltr;text-align:left}
+.api-bar input:focus{outline:none;border-color:var(--accent)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--dim);flex-shrink:0;margin-bottom:11px;transition:background .3s}
+.dot.ok{background:#4caf50}.dot.err{background:#f44336}
+.main{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);overflow:hidden}
+.card-hdr{padding:11px 15px;border-bottom:.5px solid var(--border);font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:7px}
+.card-body{padding:13px 15px;display:flex;flex-direction:column;gap:11px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.field input,.field select,.field textarea{background:var(--surface2);border:.5px solid var(--border);border-radius:var(--rs);padding:10px 12px;font-size:14px;color:var(--text);font-family:'Cairo',sans-serif;width:100%;resize:none;-webkit-appearance:none;appearance:none}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 11px center;padding-left:30px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+.field textarea{line-height:1.6}
+.btn{width:100%;padding:15px;background:var(--accent);border:none;border-radius:var(--r);font-size:16px;font-weight:700;color:#0f0f0f;font-family:'Cairo',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:opacity .2s,transform .1s}
+.btn:active{transform:scale(.98);opacity:.85}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn .sp{width:17px;height:17px;border:2.5px solid rgba(15,15,15,.25);border-top-color:#0f0f0f;border-radius:50%;animation:spin .7s linear infinite;display:none}
+.btn.ld .sp{display:block}.btn.ld .lbl{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{padding:11px 14px;background:rgba(244,67,54,.1);border:.5px solid rgba(244,67,54,.3);border-radius:var(--rs);font-size:13px;color:#f44336;display:none}
+.err.show{display:block}
+.result{background:var(--surface);border:.5px solid rgba(212,168,83,.35);border-radius:var(--r);overflow:hidden;display:none}
+.result.show{display:block}
+.res-hdr{padding:11px 15px;background:var(--accent-dim);border-bottom:.5px solid rgba(212,168,83,.2);display:flex;align-items:center;justify-content:space-between}
+.res-hdr span{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.07em}
+.copy-btn{font-size:12px;color:var(--accent);background:none;border:.5px solid rgba(212,168,83,.4);border-radius:6px;padding:5px 12px;cursor:pointer;font-family:'Cairo',sans-serif}
+.copy-btn:active{background:var(--accent-dim)}
+.res-body{padding:16px 15px}
+.res-text{font-size:15px;line-height:1.85;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.cursor{display:inline-block;width:2px;height:1em;background:var(--accent);vertical-align:text-bottom;animation:blink .8s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.footer{text-align:center;padding:8px;font-size:11px;color:var(--dim)}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-icon">✍️</div>
+  <div><h1>كوبي رايتنج AI</h1><p>محتوى احترافي بالذكاء الاصطناعي</p></div>
+</div>
+
+<div class="api-bar">
+  <div class="f">
+    <label>Anthropic API Key</label>
+    <input id="apiKey" type="password" placeholder="sk-ant-api03-..." oninput="chkKey()"/>
+  </div>
+  <div class="dot" id="dot"></div>
+</div>
+
+<div class="main">
+  <div class="card">
+    <div class="card-hdr">🎯 الدور والمهمة</div>
+    <div class="card-body">
+      <div class="row">
+        <div class="field"><label>الدور</label><input id="role" placeholder="خبير تسويق..."/></div>
+        <div class="field"><label>المهمة</label><input id="task" placeholder="اكتب بوست لـ..."/></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">💡 السياق والمثال</div>
+    <div class="card-body">
+      <div class="field"><label>السياق</label><textarea id="context" rows="2" placeholder="الخلفية وسبب المحتوى..."></textarea></div>
+      <div class="field"><label>مثال الأسلوب</label><textarea id="example" rows="2" placeholder="مثال قوي يوضح الأسلوب..."></textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">👥 الجمهور والنبرة</div>
+    <div class="card-body">
+      <div class="row">
+        <div class="field"><label>الجمهور</label><input id="audience" placeholder="شباب 20-35..."/></div>
+        <div class="field"><label>النبرة</label>
+          <select id="tone">
+            <option>مصري ودود</option><option>تسويقي جذاب</option>
+            <option>رسمي احترافي</option><option>بسيط ومباشر</option>
+            <option>عاطفي ومحفز</option><option>فكاهي خفيف</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">📐 الشكل والبنية</div>
+    <div class="card-body">
+      <div class="row">
+        <div class="field"><label>الهيكل</label>
+          <select id="structure">
+            <option>Hook → Problem → Solution → CTA</option>
+            <option>AIDA</option><option>PAS</option>
+            <option>Before → After → Bridge</option>
+            <option>قصة → درس → دعوة</option>
+          </select>
+        </div>
+        <div class="field"><label>الشكل</label>
+          <select id="format">
+            <option>بوست سوشيال ميديا</option><option>إعلان مدفوع</option>
+            <option>سكريبت فيديو</option><option>إيميل تسويقي</option>
+            <option>نقاط مرتبة</option><option>Headline + Body</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>الطول</label>
+          <select id="length">
+            <option>قصير (50-80 كلمة)</option>
+            <option selected>متوسط (100-150 كلمة)</option>
+            <option>طويل (200-300 كلمة)</option>
+            <option>مطوّل (300+)</option>
+          </select>
+        </div>
+        <div class="field"><label>موضوع المحتوى</label><input id="newtask" placeholder="منتج، خدمة، فكرة..."/></div>
+      </div>
+      <div class="field"><label>قيود خاصة</label><textarea id="constraints" rows="2" placeholder="لا تستخدم... ركز على..."></textarea></div>
+    </div>
+  </div>
+
+  <div class="err" id="errBox"></div>
+
+  <button class="btn" id="genBtn" onclick="generate()">
+    <div class="sp"></div>
+    <span class="lbl">✨ توليد الكوبي رايتنج</span>
+  </button>
+
+  <div class="result" id="resultCard">
+    <div class="res-hdr">
+      <span>✅ النتيجة</span>
+      <button class="copy-btn" onclick="copyRes()">نسخ</button>
+    </div>
+    <div class="res-body"><div class="res-text" id="resText"></div></div>
+  </div>
+
+  <div class="footer">powered by Claude AI</div>
+</div>
+
+<script>
+function g(id){return document.getElementById(id)}
+function chkKey(){
+  const k=g('apiKey').value.trim();
+  const d=g('dot');
+  d.className='dot'+(k.startsWith('sk-ant-')?' ok':k.length>5?' err':'');
+  if(k) localStorage.setItem('cwk',k);
+}
+window.onload=()=>{
+  const s=localStorage.getItem('cwk');
+  if(s){g('apiKey').value=s;chkKey();}
+};
+function showErr(m){const e=g('errBox');e.textContent=m;e.classList.add('show')}
+function hideErr(){g('errBox').classList.remove('show')}
+
+async function generate(){
+  hideErr();
+  const key=g('apiKey').value.trim();
+  const task=g('task').value.trim();
+  const newtask=g('newtask').value.trim();
+  if(!key){showErr('من فضلك ادخل الـ API Key من console.anthropic.com');return;}
+  if(!task&&!newtask){showErr('ادخل المهمة أو موضوع المحتوى');return;}
+
+  const btn=g('genBtn');
+  const card=g('resultCard');
+  const txt=g('resText');
+  btn.disabled=true;btn.classList.add('ld');
+  card.classList.remove('show');txt.innerHTML='';
+
+  const prompt=`You are ${g('role').value.trim()||'كاتب كوبي رايتنج محترف'}.
+Task: ${task||newtask}
+${g('context').value.trim()?'Context: '+g('context').value.trim():''}
+${g('example').value.trim()?'Example:\n'+g('example').value.trim():''}
+Before answering: think step by step internally, create a short plan.
+Now create output about: ${newtask||task}
+Audience: ${g('audience').value.trim()||'جمهور عربي عام'}
+Tone: ${g('tone').value}
+Structure: ${g('structure').value}
+Format: ${g('format').value}
+Length: ${g('length').value}
+${g('constraints').value.trim()?'Constraints: '+g('constraints').value.trim():''}
+Write entirely in Arabic. Output ONLY the final polished copy — no explanations, no labels, no preamble.`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key':key,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body:JSON.stringify({
+        model:'claude-haiku-4-5-20251001',
+        max_tokens:1024,
+        stream:true,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+
+    if(!res.ok){
+      const e=await res.json().catch(()=>({}));
+      const msg=e.error?.message||'';
+      if(res.status===401) throw new Error('الـ API Key غلط — تأكد منه على console.anthropic.com');
+      if(res.status===429) throw new Error('تجاوزت الحد المسموح، استنى شوية وحاول تاني');
+      throw new Error(msg||'HTTP '+res.status);
+    }
+
+    card.classList.add('show');
+    txt.innerHTML='<span class="cursor"></span>';
+    const reader=res.body.getReader();
+    const dec=new TextDecoder();
+    let full='';
+    while(true){
+      const{done,value}=await reader.read();
+      if(done) break;
+      for(const line of dec.decode(value).split('\n')){
+        if(!line.startsWith('data:')) continue;
+        const d=line.slice(5).trim();
+        if(d==='[DONE]') continue;
+        try{
+          const j=JSON.parse(d);
+          if(j.type==='content_block_delta'&&j.delta?.text){
+            full+=j.delta.text;
+            txt.innerHTML=full+'<span class="cursor"></span>';
+          }
+        }catch{}
+      }
+    }
+    txt.textContent=full;
+    card.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){
+    showErr('خطأ: '+e.message);
+    card.classList.remove('show');
+  }
+  btn.disabled=false;btn.classList.remove('ld');
+}
+
+function copyRes(){
+  navigator.clipboard.writeText(g('resText').textContent).then(()=>{
+    const b=document.querySelector('.copy-btn');
+    b.textContent='✓ تم';setTimeout(()=>b.textContent='نسخ',2000);
+  });
+}
+</script>
+</body>
+</html>
